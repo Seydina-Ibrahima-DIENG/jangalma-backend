@@ -28,17 +28,20 @@ public class UtilisateurService {
     private final EtudiantRepository etudiantRepository;
     private final EnseignantRepository enseignantRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CandidatureTuteurService candidatureTuteurService;
 
     public UtilisateurService(
             UtilisateurRepository utilisateurRepository,
             EtudiantRepository etudiantRepository,
             EnseignantRepository enseignantRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            CandidatureTuteurService candidatureTuteurService) {
 
         this.utilisateurRepository = utilisateurRepository;
         this.etudiantRepository = etudiantRepository;
         this.enseignantRepository = enseignantRepository;
         this.passwordEncoder = passwordEncoder;
+        this.candidatureTuteurService = candidatureTuteurService;
     }
 
     private static final String DOMAINE_EMAIL_VALID = "@uadb.edu.sn";
@@ -81,7 +84,10 @@ public class UtilisateurService {
         );
         utilisateur.setTelephone(request.telephone());
         utilisateur.setRoles(Set.of(request.role()));
-        utilisateur.setStatut(StatutUtilisateur.ACTIF);
+        // Une demande de tuteur faite à l'inscription bloque le compte jusqu'à la décision de l'administration.
+        utilisateur.setStatut(request.candidatureTuteur() != null
+                ? StatutUtilisateur.EN_ATTENTE_VALIDATION
+                : StatutUtilisateur.ACTIF);
 
         UtilisateurEntity saved = utilisateurRepository.save(utilisateur);
 
@@ -98,6 +104,11 @@ public class UtilisateurService {
             enseignant.setMatriculeProfessionnel(
                     normaliserMatricule(request.matriculeProfessionnel()));
             enseignantRepository.save(enseignant);
+        }
+
+        if (request.candidatureTuteur() != null) {
+            candidatureTuteurService.creerPourNouveauCompte(
+                    saved.getId(), request.candidatureTuteur());
         }
 
         return new UtilisateurResponse(

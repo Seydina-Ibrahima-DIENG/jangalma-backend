@@ -54,6 +54,10 @@ public class AuthentificationService {
             );
         }
 
+        if (utilisateur.getStatut() == StatutUtilisateur.EN_ATTENTE_VALIDATION) {
+            throw new DisabledException(
+                    "Ton compte est en attente de validation par l'administration.");
+        }
         if (utilisateur.getStatut() != StatutUtilisateur.ACTIF) {
             throw new DisabledException("Ce compte n'est pas actif.");
         }

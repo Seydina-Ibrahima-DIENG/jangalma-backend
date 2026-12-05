@@ -14,6 +14,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 
 @RestController
@@ -26,6 +29,35 @@ public class AdministrationController {
     public AdministrationController(
             AdministrationService administrationService) {
         this.administrationService = administrationService;
+    }
+
+    @PostMapping("/utilisateurs")
+    @ResponseStatus(HttpStatus.CREATED)
+    public UtilisateurAdminResponse creerUtilisateur(
+            @Valid @RequestBody com.uadb.backend.identity.dto.CreerUtilisateurRequest request) {
+        return administrationService.creerUtilisateur(request);
+    }
+
+    @GetMapping("/utilisateurs/{id}")
+    public UtilisateurAdminResponse consulterUtilisateur(@PathVariable Long id) {
+        return administrationService.consulterUtilisateur(id);
+    }
+
+    @PutMapping("/utilisateurs/{id}")
+    public UtilisateurAdminResponse modifierUtilisateur(
+            @PathVariable Long id,
+            @Valid @RequestBody com.uadb.backend.identity.dto.ModifierUtilisateurRequest request) {
+        return administrationService.modifierUtilisateur(id, request);
+    }
+
+    @DeleteMapping("/utilisateurs/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimerUtilisateur(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+        Object adminId = jwt.getClaim("userId");
+        Long adminConnecteId = adminId instanceof Number n ? n.longValue() : null;
+        administrationService.supprimerUtilisateur(id, adminConnecteId);
     }
 
     @PostMapping("/administrateurs")

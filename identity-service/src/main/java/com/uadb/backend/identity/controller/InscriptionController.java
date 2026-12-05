@@ -27,10 +27,20 @@ public class InscriptionController {
     }
 
     @PostMapping("/inscription")
-    public ResponseEntity<LoginResponse> inscrire(
+    public ResponseEntity<?> inscrire(
             @Valid @RequestBody InscriptionRequest request) {
 
-        utilisateurService.inscrire(request);
+        var utilisateur = utilisateurService.inscrire(request);
+
+        // Compte tuteur en attente : pas de session tant que l'administration n'a pas validé.
+        if (utilisateur.statut() == com.uadb.backend.identity.enums.StatutUtilisateur.EN_ATTENTE_VALIDATION) {
+            return ResponseEntity
+                    .status(HttpStatus.ACCEPTED)
+                    .body(java.util.Map.of(
+                            "message", "Ta demande de tuteur est enregistrée. Ton compte sera activé après validation par l'administration.",
+                            "statut", utilisateur.statut().name()));
+        }
+
         LoginResponse response = authentificationService.connecter(
                 new LoginRequest(request.email(), request.motDePasse())
         );

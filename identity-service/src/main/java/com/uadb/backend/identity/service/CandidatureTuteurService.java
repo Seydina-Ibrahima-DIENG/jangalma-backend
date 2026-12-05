@@ -70,6 +70,29 @@ public class CandidatureTuteurService {
         return convertir(candidatureRepository.save(candidature), utilisateur);
     }
 
+    /**
+     * Demande de tuteur déposée à l'inscription : le compte est en attente de validation.
+     * Appelée dans la transaction de l'inscription (une erreur annule aussi la création du compte).
+     */
+    @Transactional
+    public void creerPourNouveauCompte(
+            Long utilisateurId, CandidatureTuteurInscription demande) {
+        UtilisateurEntity utilisateur = utilisateurRepository.findById(utilisateurId)
+            .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable."));
+        if (utilisateur.getStatut() != StatutUtilisateur.EN_ATTENTE_VALIDATION) {
+            throw new IllegalArgumentException("Ce compte n'attend pas de validation de tuteur.");
+        }
+
+        CandidatureTuteurEntity candidature = new CandidatureTuteurEntity();
+        candidature.setUtilisateurId(utilisateurId);
+        candidature.setDescription(demande.description().trim());
+        candidature.setMotivation(demande.motivation().trim());
+        List<Long> coursIds = demande.coursIds().stream().distinct().toList();
+        coursIds.forEach(academicCoursClient::verifierCours);
+        candidature.setCoursIds(coursIds);
+        candidatureRepository.save(candidature);
+    }
+
     @Transactional(readOnly = true)
     public List<CandidatureTuteurResponse> candidaturesEnAttente() {
         return candidatureRepository
@@ -96,7 +119,9 @@ public class CandidatureTuteurService {
             candidature.getUtilisateurId()
         ).orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable."));
 
-        if (utilisateur.getStatut() != StatutUtilisateur.ACTIF) {
+        boolean enAttenteDeValidation =
+            utilisateur.getStatut() == StatutUtilisateur.EN_ATTENTE_VALIDATION;
+        if (utilisateur.getStatut() != StatutUtilisateur.ACTIF && !enAttenteDeValidation) {
             throw new IllegalArgumentException("Le compte utilisateur n'est pas actif.");
         }
 
@@ -107,6 +132,9 @@ public class CandidatureTuteurService {
         );
 
         utilisateur.getRoles().add(Role.TUTEUR);
+        if (enAttenteDeValidation) {
+            utilisateur.setStatut(StatutUtilisateur.ACTIF);
+        }
         utilisateurRepository.save(utilisateur);
 
         candidature.setStatut(StatutCandidatureTuteur.APPROUVEE);
@@ -128,6 +156,12 @@ public class CandidatureTuteurService {
         candidature.setStatut(StatutCandidatureTuteur.REFUSEE);
         candidature.setMotifRefus(request.motif().trim());
         candidature.setDateDecision(LocalDateTime.now());
+
+        // Compte créé pour cette seule demande : refusé, il est désactivé.
+        if (utilisateur.getStatut() == StatutUtilisateur.EN_ATTENTE_VALIDATION) {
+            utilisateur.setStatut(StatutUtilisateur.INACTIF);
+            utilisateurRepository.save(utilisateur);
+        }
 
         return convertir(candidatureRepository.save(candidature), utilisateur);
     }
@@ -154,7 +188,7 @@ public class CandidatureTuteurService {
             CandidatureTuteurEntity c, UtilisateurEntity u) {
         return new CandidatureTuteurResponse(
             c.getId(), u.getId(), u.getNom(), u.getPrenom(), u.getEmail(),
-            c.getDescription(), c.getMotivation(), c.getCoursIds(),
+            c.getDescription(), c.getMotivation(), new java.util.ArrayList<>(c.getCoursIds()),
             c.getStatut().name(), c.getMotifRefus(),
             c.getDateCreation(), c.getDateDecision()
         );

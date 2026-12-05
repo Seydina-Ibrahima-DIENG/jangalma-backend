@@ -76,6 +76,21 @@ public class DisponibiliteService {
         disponibiliteRepository.delete(d);
     }
 
+    /** Créneaux ouverts d'un tuteur, consultables par les étudiants avant de réserver. */
+    @Transactional(readOnly = true)
+    public List<DisponibiliteResponse> listerOuvertesDuTuteur(Long tuteurId) {
+        TuteurEntity tuteur = tuteurRepository.findById(tuteurId)
+                .filter(t -> t.getStatut() == StatutProfilTuteur.ACTIF)
+                .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Tuteur introuvable"));
+        return disponibiliteRepository
+                .findAllByTuteurIdOrderByJourAscHeureDebutAsc(tuteur.getId())
+                .stream()
+                .filter(DisponibiliteEntity::isDisponible)
+                .map(DisponibiliteResponse::depuis)
+                .toList();
+    }
+
     private TuteurEntity trouverTuteur(Long utilisateurId) {
         return tuteurRepository.findByUtilisateurId(utilisateurId)
                 .filter(t -> t.getStatut() == StatutProfilTuteur.ACTIF)
