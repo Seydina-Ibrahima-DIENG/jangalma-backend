@@ -3,7 +3,7 @@
 # Le contexte de build est la RACINE du projet, pour que Maven voie le pom parent.
 
 # ---------- Étage 1 : compilation avec Maven ----------
-# Image officielle Maven + Java 25 (la même que le pipeline Jenkins) : rien à installer
+# Image officielle Maven + Java 21 (la même version que le workflow GitHub Actions) : rien à installer
 FROM maven:3.10-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /app
