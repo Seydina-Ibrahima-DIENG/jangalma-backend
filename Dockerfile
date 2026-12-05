@@ -4,7 +4,7 @@
 
 # ---------- Étage 1 : compilation avec Maven ----------
 # Image officielle Maven + Java 25 (la même que le pipeline Jenkins) : rien à installer
-FROM maven:3.10-eclipse-temurin-25-alpine AS builder
+FROM maven:3.10-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /app
 
@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -pl ${SERVICE} -am clean package -DskipTests
 
 # ---------- Étage 2 : image finale, légère ----------
-FROM eclipse-temurin:25-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 
 # Il faut redéclarer l'argument : chaque étage a ses propres ARG
 ARG SERVICE

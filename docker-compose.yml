@@ -55,8 +55,10 @@ services:
   # ==========================================
   eureka-server:
     build:
-      context: ./eureka-server
+      context: .
       dockerfile: Dockerfile
+      args:
+        SERVICE: eureka-server
     container_name: uadb-eureka
     environment:
       EUREKA_URL: http://eureka-server:8761/eureka/
@@ -77,8 +79,10 @@ services:
   # ==========================================
   identity-service:
     build:
-      context: ./identity-service
+      context: .
       dockerfile: Dockerfile
+      args:
+        SERVICE: identity-service
     container_name: uadb-identity
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -115,8 +119,10 @@ services:
 
   academic-service:
     build:
-      context: ./academic-service
+      context: .
       dockerfile: Dockerfile
+      args:
+        SERVICE: academic-service
     container_name: uadb-academic
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -143,8 +149,10 @@ services:
 
   matching-service:
     build:
-      context: ./matching-service
+      context: .
       dockerfile: Dockerfile
+      args:
+        SERVICE: matching-service
     container_name: uadb-matching
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -176,8 +184,10 @@ services:
 
   resource-service:
     build:
-      context: ./resource-service
+      context: .
       dockerfile: Dockerfile
+      args:
+        SERVICE: resource-service
     container_name: uadb-resource
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -210,8 +220,10 @@ services:
 
   notification-service:
     build:
-      context: ./notification-service
+      context: .
       dockerfile: Dockerfile
+      args:
+        SERVICE: notification-service
     container_name: uadb-notification
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -240,8 +252,10 @@ services:
 
   api-gateway:
     build:
-      context: ./api-gateway
+      context: .
       dockerfile: Dockerfile
+      args:
+        SERVICE: api-gateway
     container_name: uadb-gateway
     environment:
       SPRING_PROFILES_ACTIVE: docker
