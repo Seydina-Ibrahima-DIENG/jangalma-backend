@@ -8,3 +8,4 @@
 # Fichiers temporaires
 *.log
 target/
+resultats.json
