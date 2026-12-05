@@ -4,6 +4,7 @@ pipeline {
     agent none
 
     options {
+        timeout(time: 30, unit: 'MINUTES')
         timestamps()
         disableConcurrentBuilds()
     }
@@ -19,7 +20,8 @@ pipeline {
                 }
             }
             steps {
-                sh 'mvn -B verify'
+                // Délais de connexion et de lecture : évite qu'un téléchargement bloqué fige le build
+                sh 'mvn -B -ntp -Daether.connector.connectTimeout=30000 -Daether.connector.requestTimeout=60000 verify'
             }
             post {
                 always {
