@@ -22,7 +22,10 @@ pipeline {
             }
             steps {
                 // Délais de connexion et de lecture : évite qu'un téléchargement bloqué fige le build
-                sh 'mvn -B -ntp -Daether.connector.connectTimeout=30000 -Daether.connector.requestTimeout=60000 verify'
+                // retry(3) : relance le build si un téléchargement échoue (le cache Maven garde ce qui est déjà téléchargé)
+                retry(3) {
+                    sh 'mvn -B -ntp -Daether.connector.connectTimeout=60000 -Daether.connector.requestTimeout=180000 verify'
+                }
             }
             post {
                 always {
