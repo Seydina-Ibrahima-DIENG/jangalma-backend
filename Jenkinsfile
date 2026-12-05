@@ -15,7 +15,8 @@ pipeline {
                 docker {
                     image 'maven:3.9-eclipse-temurin-21'
                     // Cache Maven partagé entre les builds : évite de retélécharger les dépendances
-                    args '-v jenkins-m2:/root/.m2'
+                    // DNS explicites : le DNS par défaut de Docker Desktop échoue par moments
+                    args '-v jenkins-m2:/root/.m2 --dns 8.8.8.8 --dns 1.1.1.1'
                     reuseNode true
                 }
             }
